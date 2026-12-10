@@ -20,7 +20,7 @@
 
 | Export | What |
 |---|---|
-| `AppShell({ top?, bottom?, children })` | The frame. `top` and `bottom` are any React nodes; when left out, that bar is not rendered. `children` go in the canvas. |
+| `AppShell({ top?, bottom?, extraTransitions?, children })` | The frame. `top` and `bottom` are any React nodes; when left out, that bar is not rendered. `children` go in the canvas. `extraTransitions` is the app's own screen transitions as `{ type: cssClass }` (e.g. `{ "enter-world": "enter-world" }`), passed on to `ScreenTransition`'s `extraTypes`. |
 | `SCREEN_ID` | `"vc-screen"`, the canvas's id (for scroll restoration and, later, swipe back) |
 | `shellMetadata` | `{ appleWebApp: { capable: true, statusBarStyle: "black-translucent" }, other: { "apple-mobile-web-app-capable": "yes" } }` |
 | `shellViewport` | `{ viewportFit: "cover" }` |

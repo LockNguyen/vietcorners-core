@@ -1,6 +1,13 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { ScreenTransition } from "../transitions";
 import { AppShell, SCREEN_ID, shellMetadata, shellViewport } from "./index";
+
+// The real ScreenTransition, wrapped in a spy so a test can see what the shell gave it.
+vi.mock("../transitions", async (importOriginal) => {
+  const transitions = await importOriginal<typeof import("../transitions")>();
+  return { ...transitions, ScreenTransition: vi.fn(transitions.ScreenTransition) };
+});
 
 describe("AppShell", () => {
   it("puts the children inside the canvas", () => {
@@ -33,6 +40,21 @@ describe("AppShell", () => {
 
     expect(html).not.toContain("vc-shell-top");
     expect(html).not.toContain("vc-shell-bottom");
+  });
+});
+
+describe("extraTransitions", () => {
+  it("are passed to ScreenTransition as extraTypes", () => {
+    const extraTransitions = { "enter-world": "enter-world" };
+
+    renderToStaticMarkup(
+      <AppShell extraTransitions={extraTransitions}>
+        <p>hello</p>
+      </AppShell>,
+    );
+
+    const props = vi.mocked(ScreenTransition).mock.calls.at(-1)?.[0];
+    expect(props?.extraTypes).toEqual(extraTransitions);
   });
 });
 

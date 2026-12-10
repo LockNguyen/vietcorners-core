@@ -47,7 +47,7 @@ Sign-in with Google through Supabase Auth. Only emails on an **allowlist** can g
 - **`next` is checked before use.** Only a path that starts with one `/` is accepted. Anything else is an open redirect.
 - **`getClaims`, not `getSession`, to decide who is signed in on the server:** `getSession` trusts the cookie without checking it.
 - **Keep `refreshSession`'s `getClaims` call directly after creating the client.** Anything in between can sign people out at random (Supabase's own warning).
-- **The proxy matcher must skip static files** (`_next/static`, `_next/image`, icons, `manifest.webmanifest`, `sw.js`, the Apple touch icon, launch pictures). Otherwise iOS fetches them signed out, gets a redirect, and the Home Screen icon or launch screen is blank.
+- **The proxy matcher must skip static files** (`_next/static`, `_next/image`, icons (including the `/icon` and `/apple-icon` routes Next generates from `app/icon.tsx` and `app/apple-icon.tsx`), `manifest.webmanifest`, `sw.js`, the Apple touch icon, launch pictures). Otherwise iOS fetches them signed out, gets a redirect, and the Home Screen icon or launch screen is blank.
 - **Sign out of this device only.** Supabase's default ends the account's sessions on every device.
 - **The hook function is not `security definer`.** It runs as `supabase_auth_admin` with explicit grants (Supabase's advice), and `anon`/`authenticated` cannot call it.
 - **Emails are compared in lower case** on both sides: Google may return `Name@Gmail.com`.
