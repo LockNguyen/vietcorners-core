@@ -1,5 +1,5 @@
 # The pattern check is what keeps every folder looking the same, so it runs on every change.
-# The web package and the demo app have their own jobs below; later services add theirs.
+# The web package, the demo app and the services have their own jobs below.
 name: Checks
 
 on:
@@ -19,6 +19,22 @@ jobs:
       - run: pip install pytest==8.3.5
       - run: python scripts/check_pattern.py
       - run: python -m pytest scripts -q
+
+  services:
+    name: Service tests
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [gateway, tts-kokoro]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+        working-directory: services/${{ matrix.service }}
+      - run: python -m pytest -q
+        working-directory: services/${{ matrix.service }}
 
   web:
     name: Web typecheck and tests

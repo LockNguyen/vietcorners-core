@@ -4,7 +4,8 @@
 - Claims the core's own Oracle Cloud Always Free VM: Ampere A1, named `vietcorners-core`, 2 OCPU / 12 GB (or 1 / 6 if only that is free).
 - `claim_vm.sh` asks once in every availability domain. `.github/workflows/claim-vm.yml` repeats it every 5 minutes, in 5-hour runs that start the next run themselves, and switches itself off once the VM exists.
 - Both are ported from VietCorner's `oracle-vm-retry.yml` and `retry-launch.sh` (removed in VietCorner commit `b9498e4`), which got VietCorner's VM this way.
-- `compose.yaml` and the `Caddyfile` arrive with the first service (phase 8 of the build order). Until then this folder holds only the VM claim.
+- `compose.yaml` runs the services: `gateway` (published on `127.0.0.1:8100` only, `cpus: 0.5`) and `tts-kokoro` (internal only, `cpus: 1.0`). Both restart unless stopped and use their Dockerfile's health check.
+- `Caddyfile` is the gateway's door from outside: HTTPS for `{$GATEWAY_DOMAIN}`, uploads capped at 11 MB, forwarded to `127.0.0.1:8100`. On a VM that already runs Caddy, its block is added to that Caddy's own file.
 
 ## Inputs and outputs
 Repository settings → Secrets and variables → Actions. These are the same names and values VietCorner used, so you can copy them over.
@@ -23,7 +24,9 @@ Repository settings → Secrets and variables → Actions. These are the same na
 - Outputs: `result=created` or `result=exists` in `$GITHUB_OUTPUT`. On success, an issue titled "Core VM is ready", which emails you.
 
 ## How to test
-Actions tab → Claim VM → Run workflow. Expected log lines:
+**The services:** copy `services/gateway/.env.example` to `.env` and fill it in, then `docker compose -f deploy/compose.yaml up -d --build`. `curl 127.0.0.1:8100/health` gives `{"status":"ok"}`; `docker stats` shows `tts-kokoro` at most 100% while speaking; `docker compose -f deploy/compose.yaml stop gateway` writes the `quota day=…` lines to `docker compose logs gateway`.
+
+**The VM claim:** Actions tab → Claim VM → Run workflow. Expected log lines:
 
 | Outcome | Log line | Run |
 |---|---|---|

@@ -14,6 +14,7 @@
     "./navigation": "./web/navigation/index.ts",
     "./auth": "./web/auth/index.ts",
     "./auth/server": "./web/auth/server.ts",
+    "./client": "./web/client/index.ts",
     "./onboarding": "./web/onboarding/index.ts",
     "./onboarding/onboarding.css": "./web/onboarding/onboarding.css"
   },

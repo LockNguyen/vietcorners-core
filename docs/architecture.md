@@ -38,7 +38,7 @@ Each folder's `CLAUDE.md` is its **contract**: what it does, its inputs and outp
 
 | Service | Does | CPU-heavy? |
 |---|---|---|
-| `gateway` | FastAPI that **only forwards requests**: `/llm` (streaming, provider pool), `/stt`, `/tts`, `/voice` (WebSocket). Handles per-app tokens, quotas, retries, deadlines and logs. | No |
+| `gateway` | FastAPI that **only forwards requests**: `/llm` (streaming, provider pool), `/stt`, `/tts`; `/voice` (WebSocket) comes with the first voice screen. Checks each app's own sign-in (ADR 0004), quotas, retries, deadlines and logs. | No |
 | `tts-kokoro` | Kokoro-82M (ONNX). Live speech first, then the upload-time pre-recording batch. | **Yes** (CPU-capped) |
 
 Every service follows the same pattern:

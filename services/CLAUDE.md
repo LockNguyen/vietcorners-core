@@ -8,6 +8,9 @@ services/<name>/
   CLAUDE.md          the contract (headings below)
   Dockerfile         python:3.12-slim, non-root user, EXPOSE 8000, HEALTHCHECK on /health
   requirements.txt   pinned versions
+  requirements-dev.txt  `-r requirements.txt` plus the test tools, so the image holds no test code
+  pytest.ini         `pythonpath = .` and `testpaths = tests`, so tests import the flat modules as uvicorn does
+  .dockerignore      keeps `.venv` and `tests` out of the image
   config.py          every number and setting, each with the reason above it; secrets from env vars only
   app.py             FastAPI routes only: parse the input, call a plain function, return the result
   <job>.py           the logic, one file per job (e.g. providers.py, quotas.py), named for what it does

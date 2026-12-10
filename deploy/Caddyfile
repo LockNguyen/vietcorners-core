@@ -1,0 +1,10 @@
+# The gateway's door from outside. GATEWAY_DOMAIN is the gateway's public name (set it where Caddy runs).
+# Caddy gets and renews the HTTPS certificate by itself.
+{$GATEWAY_DOMAIN} {
+	# The largest upload the gateway accepts is a 10 MB recording (services/gateway/config.py). Caddy refuses
+	# bigger bodies before the gateway has to read them.
+	request_body {
+		max_size 11MB
+	}
+	reverse_proxy 127.0.0.1:8100
+}
