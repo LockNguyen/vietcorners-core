@@ -1,0 +1,2 @@
+# Shell scripts run on Linux (GitHub Actions, the VM): a Windows line ending breaks bash.
+*.sh text eol=lf

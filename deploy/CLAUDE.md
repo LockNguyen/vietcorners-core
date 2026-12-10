@@ -1,0 +1,40 @@
+# deploy
+
+## What it does
+- Claims the core's own Oracle Cloud Always Free VM: Ampere A1, named `vietcorners-core`, 2 OCPU / 12 GB (or 1 / 6 if only that is free).
+- `claim_vm.sh` asks once in every availability domain. `.github/workflows/claim-vm.yml` repeats it every 5 minutes, in 5-hour runs that start the next run themselves, and switches itself off once the VM exists.
+- Both are ported from VietCorner's `oracle-vm-retry.yml` and `retry-launch.sh` (removed in VietCorner commit `b9498e4`), which got VietCorner's VM this way.
+- `compose.yaml` and the `Caddyfile` arrive with the first service (phase 8 of the build order). Until then this folder holds only the VM claim.
+
+## Inputs and outputs
+Repository settings → Secrets and variables → Actions. These are the same names and values VietCorner used, so you can copy them over.
+
+| Name | Kind | Value |
+|---|---|---|
+| `OCI_CLI_USER` | secret | Your user OCID (Profile → My profile) |
+| `OCI_CLI_TENANCY` | secret | Tenancy OCID. Also used as the compartment (the root compartment's id) |
+| `OCI_CLI_FINGERPRINT` | secret | The API key's fingerprint (Profile → API keys) |
+| `OCI_CLI_KEY_CONTENT` | secret | The API private key's whole PEM text |
+| `OCI_SUBNET_ID` | secret | The public subnet's OCID (the same VCN as VietCorner's VM is fine) |
+| `OCI_SSH_PUBLIC_KEY` | variable | The `.pub` file's text, without a Windows line ending |
+
+- The region is fixed in the workflow: `us-ashburn-1`.
+- The image (newest Ubuntu 24.04 for the shape) and the availability domains are looked up by the script.
+- Outputs: `result=created` or `result=exists` in `$GITHUB_OUTPUT`. On success, an issue titled "Core VM is ready", which emails you.
+
+## How to test
+Actions tab → Claim VM → Run workflow. Expected log lines:
+
+| Outcome | Log line | Run |
+|---|---|---|
+| Zone full | `AD-1 at 2 OCPU / 12 GB: out of capacity.` … `No capacity anywhere this time.` every 5 minutes | Keeps going, then starts the next run |
+| Created | `Created vietcorners-core: 2 OCPU / 12 GB in AD-2.` | Disables itself, opens the issue |
+| Exists | `vietcorners-core already exists. Nothing to do.` | Disables itself |
+| Wrong key, subnet, missing secret | Oracle's error, or `parameter null or not set` | Fails; GitHub emails you |
+
+## Pitfalls
+- Free tier: 4 OCPU / 24 GB per account, and VietCorner's VM uses 2 / 12. Never raise the sizes in `claim_vm.sh`.
+- Never commit the private key. It lives only in the `OCI_CLI_KEY_CONTENT` secret.
+- Oracle may reclaim an Always Free VM that sits idle for 7 days. Keep it busy.
+- Delete the workflow and the `OCI_*` secrets once the VM exists, as VietCorner did. A key that can create VMs should not sit in a repository longer than needed.
+- Paste the SSH key without a Windows line ending (`\r`), or the VM rejects it. VietCorner hit this (commit `69ef1f1`).

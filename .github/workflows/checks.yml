@@ -1,0 +1,21 @@
+# The pattern check is what keeps every folder looking the same, so it runs on every change.
+# Later services and the web package add their own jobs to this file.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  pattern:
+    name: Pattern check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install pytest==8.3.5
+      - run: python scripts/check_pattern.py
+      - run: python -m pytest scripts -q
