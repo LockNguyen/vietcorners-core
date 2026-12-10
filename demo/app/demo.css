@@ -40,3 +40,14 @@ body {
 .demo-page {
   padding: 16px;
 }
+
+.demo-top {
+  display: flex;
+  align-items: center;
+}
+
+.demo-top a {
+  padding-left: 16px;
+  color: #fff;
+  text-decoration: none;
+}

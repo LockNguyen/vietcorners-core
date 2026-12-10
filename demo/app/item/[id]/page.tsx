@@ -1,16 +1,13 @@
-import Link from "next/link";
-import { GO_BACK } from "@vietcorners/core/transitions";
+import { OpenLink } from "../../OpenLink";
 
 export default async function ItemPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
   return (
     <div className="demo-page">
-      <Link href="/" transitionTypes={GO_BACK}>
-        Back
-      </Link>
       <h2>Item {id}</h2>
-      <p>This screen slid in from the right. Back slides it out again.</p>
+      <p>This screen slid in from the right. The back arrow slides it out again, to the screen it was opened from.</p>
+      <OpenLink href={`/item/${Number(id) + 1}`} label="Next item →" />
     </div>
   );
 }

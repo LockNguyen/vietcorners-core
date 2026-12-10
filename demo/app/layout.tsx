@@ -1,31 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { AppShell, shellMetadata, shellViewport } from "@vietcorners/core/shell";
+import { NavigationProvider } from "@vietcorners/core/navigation";
 import "@vietcorners/core/shell/shell.css";
 import "@vietcorners/core/transitions/transitions.css";
 import "./demo.css";
+import { Tabs } from "./Tabs";
+import { TopBar } from "./TopBar";
 
 export const metadata: Metadata = { title: "Core demo", ...shellMetadata };
 export const viewport: Viewport = { ...shellViewport };
 
-const topBar = <h1 className="demo-title">Core demo</h1>;
-
-// Tabs pass no transitionTypes, so switching between them does not animate.
-const bottomBar = (
-  <div className="demo-tabs">
-    <Link href="/">Home</Link>
-    <Link href="/settings">Settings</Link>
-  </div>
-);
+const screens = { main: ["/"], detours: ["/settings"] };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <AppShell top={topBar} bottom={bottomBar}>
-          {children}
-        </AppShell>
+        <NavigationProvider screens={screens}>
+          <AppShell top={<TopBar />} bottom={<Tabs />}>
+            {children}
+          </AppShell>
+        </NavigationProvider>
       </body>
     </html>
   );

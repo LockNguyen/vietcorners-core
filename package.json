@@ -10,7 +10,8 @@
     "./shell": "./web/shell/index.ts",
     "./shell/shell.css": "./web/shell/shell.css",
     "./transitions": "./web/transitions/index.ts",
-    "./transitions/transitions.css": "./web/transitions/transitions.css"
+    "./transitions/transitions.css": "./web/transitions/transitions.css",
+    "./navigation": "./web/navigation/index.ts"
   },
   "scripts": {
     "check": "tsc && vitest run && python scripts/check_pattern.py",
@@ -18,12 +19,14 @@
     "typecheck": "tsc"
   },
   "peerDependencies": {
+    "next": "^16.4.6",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },
   "devDependencies": {
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "next": "^16.4.6",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "typescript": "^7.0.2",
