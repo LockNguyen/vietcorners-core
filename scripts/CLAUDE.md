@@ -16,6 +16,7 @@
 - Run the tests: `python -m pytest scripts -q`
 - Each check has tests that build a small fake repo in `tmp_path`.
 - One test runs every check on the real repo.
+- `test_demo_migration.py` fails when the demo's database migration is no longer a copy of `web/auth/schema.sql`.
 
 ## Pitfalls
 - Changing the pattern means changing three things in the same change: `services/CLAUDE.md` or `web/CLAUDE.md`, `check_pattern.py`, and its tests.

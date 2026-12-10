@@ -1,0 +1,76 @@
+:root {
+  --vc-onboarding-accent: #2563eb;
+  --vc-onboarding-text: #111;
+  --vc-onboarding-muted: #666;
+  --vc-onboarding-banner-background: #fef3c7;
+}
+
+/* A full screen of its own: the install guide and the notifications ask. The safe areas keep it clear of the
+   notch and the Home indicator in an installed app. */
+.vc-onboarding-screen {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+  min-height: 100dvh;
+  padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
+  max-width: 480px;
+  margin: 0 auto;
+  color: var(--vc-onboarding-text);
+}
+
+.vc-onboarding-screen h1 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.vc-onboarding-screen p {
+  margin: 0;
+  color: var(--vc-onboarding-muted);
+}
+
+.vc-onboarding-steps {
+  margin: 0;
+  padding-left: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vc-onboarding-address {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+.vc-onboarding-button {
+  display: block;
+  padding: 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--vc-onboarding-accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.vc-onboarding-link {
+  padding: 8px;
+  border: 0;
+  background: none;
+  color: var(--vc-onboarding-accent);
+  font: inherit;
+}
+
+.vc-onboarding-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 16px;
+  background: var(--vc-onboarding-banner-background);
+  color: var(--vc-onboarding-text);
+}

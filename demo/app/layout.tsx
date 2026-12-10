@@ -1,27 +1,24 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { AppShell, shellMetadata, shellViewport } from "@vietcorners/core/shell";
-import { NavigationProvider } from "@vietcorners/core/navigation";
+import { shellMetadata, shellViewport } from "@vietcorners/core/shell";
+import { KeepSignedIn } from "@vietcorners/core/auth";
+import { getSignedInUser } from "@vietcorners/core/auth/server";
 import "@vietcorners/core/shell/shell.css";
 import "@vietcorners/core/transitions/transitions.css";
+import "@vietcorners/core/onboarding/onboarding.css";
 import "./demo.css";
-import { Tabs } from "./Tabs";
-import { TopBar } from "./TopBar";
 
 export const metadata: Metadata = { title: "Core demo", ...shellMetadata };
 export const viewport: Viewport = { ...shellViewport };
 
-const screens = { main: ["/"], detours: ["/settings"] };
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const user = await getSignedInUser();
 
-export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <NavigationProvider screens={screens}>
-          <AppShell top={<TopBar />} bottom={<Tabs />}>
-            {children}
-          </AppShell>
-        </NavigationProvider>
+        {user && <KeepSignedIn />}
+        {children}
       </body>
     </html>
   );

@@ -11,7 +11,11 @@
     "./shell/shell.css": "./web/shell/shell.css",
     "./transitions": "./web/transitions/index.ts",
     "./transitions/transitions.css": "./web/transitions/transitions.css",
-    "./navigation": "./web/navigation/index.ts"
+    "./navigation": "./web/navigation/index.ts",
+    "./auth": "./web/auth/index.ts",
+    "./auth/server": "./web/auth/server.ts",
+    "./onboarding": "./web/onboarding/index.ts",
+    "./onboarding/onboarding.css": "./web/onboarding/onboarding.css"
   },
   "scripts": {
     "check": "tsc && vitest run && python scripts/check_pattern.py",
@@ -19,11 +23,16 @@
     "typecheck": "tsc"
   },
   "peerDependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
     "next": "^16.4.6",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },
   "devDependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
+    "@types/node": "^24.19.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "next": "^16.4.6",

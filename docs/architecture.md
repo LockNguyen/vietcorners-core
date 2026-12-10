@@ -87,8 +87,8 @@ Installed from a git tag. Each feature is imported by its path, such as `@vietco
 | `shell` | `AppShell` with `top`, `canvas` and `bottom` slots. The bars stay fixed and only the canvas scrolls. Handles safe areas, `100dvh`, the on-screen keyboard and pull-to-refresh. Styled through CSS variables only. |
 | `transitions` | React's `<ViewTransition>`. Going deeper slides in from the right like an iPhone, going back reverses it, tabs switch without moving. Apps can add named transitions. Only the canvas animates. |
 | `navigation` | The back trail, the spare history entry that turns the iPhone's edge swipe into the app's own back, and swipe back with a picture of the previous screen. Ported from VietCorner. |
-| `auth` | Google sign-in through Supabase, an email allowlist, and a 400-day session refreshed on every visit. |
-| `onboarding` | Install to Home Screen → sign in → allow notifications, with an in-app banner if notifications are declined. |
+| `auth` | Built. Google sign-in through Supabase, an email allowlist enforced by the database, and a 400-day session refreshed on every visit. |
+| `onboarding` | Built. Install to Home Screen → sign in → allow notifications, with an in-app banner if notifications are declined. |
 | `push` | Web Push (VAPID) with per-type daily caps. |
 
 ## Deployment
