@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { deviceOf, isIphone, type Device } from "./device";
+import { deviceOf, type Device } from "./device";
 import { readFlag, writeFlag } from "./flag";
 import { InstallGuide } from "./InstallGuide";
 import { useInstallPrompt } from "./useInstallPrompt";
@@ -17,7 +17,6 @@ type InstallGateProps = {
 // The server cannot know how the page was opened, so nothing is drawn until the browser has been asked.
 export function InstallGate({ appName, children }: InstallGateProps) {
   const [device, setDevice] = useState<Device | null>(null);
-  const [onIphone, setOnIphone] = useState(false);
   const [inBrowser, setInBrowser] = useState(false);
   const { canInstall, installed, install } = useInstallPrompt();
 
@@ -28,7 +27,6 @@ export function InstallGate({ appName, children }: InstallGateProps) {
       ("standalone" in navigator && navigator.standalone === true);
 
     setDevice(deviceOf(navigator.userAgent, standalone, navigator.maxTouchPoints));
-    setOnIphone(isIphone(navigator.userAgent, navigator.maxTouchPoints));
     setInBrowser(readFlag(IN_BROWSER_KEY));
   }, []);
 
@@ -44,7 +42,6 @@ export function InstallGate({ appName, children }: InstallGateProps) {
     <InstallGuide
       appName={appName}
       device={device}
-      onIphone={onIphone}
       canInstall={canInstall}
       installed={installed}
       onInstall={install}

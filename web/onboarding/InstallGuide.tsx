@@ -7,7 +7,6 @@ import { stepsOf } from "./installSteps";
 type InstallGuideProps = {
   appName: string;
   device: Device;
-  onIphone: boolean;
   canInstall: boolean;
   installed: boolean;
   onInstall: () => void;
@@ -18,7 +17,6 @@ type InstallGuideProps = {
 export function InstallGuide({
   appName,
   device,
-  onIphone,
   canInstall,
   installed,
   onInstall,
@@ -46,14 +44,14 @@ export function InstallGuide({
           Install
         </button>
       )}
-      {device === "inApp" && onIphone && (
+      {device === "iphoneInApp" && (
         // `x-safari-https://…` asks iOS to open the page in Safari. Apple does not document it, so the copy button
         // below stays as the way that always works.
         <a className="vc-onboarding-button" href={`x-safari-${window.location.href}`}>
           Open in Safari
         </a>
       )}
-      {device === "inApp" && <CopyAddressButton />}
+      {(device === "iphoneInApp" || device === "inApp") && <CopyAddressButton />}
       {device === "computer" && (
         <button type="button" className="vc-onboarding-button" onClick={onContinueInBrowser}>
           Continue in this browser

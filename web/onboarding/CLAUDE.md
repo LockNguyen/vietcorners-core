@@ -19,7 +19,7 @@ Gets a new person from a link to a working app, in a fixed order: **install to t
 
 | Export | What |
 |---|---|
-| `type Device` | `"installed" \| "inApp" \| "iphone" \| "iphoneChrome" \| "android" \| "computer"` |
+| `type Device` | `"installed" \| "iphoneInApp" \| "inApp" \| "iphone" \| "iphoneChrome" \| "android" \| "computer"` |
 | `deviceOf(userAgent, standalone, maxTouchPoints)` | Pure. Which guide fits. An iPad reports itself as a Mac, so only touch points tell them apart |
 | `InstallGate({ appName, children })` | Client. Draws nothing until mounted, since the server cannot know how the page was opened |
 | `NotificationsGate({ children })` | Client. The one-time ask, then `children` |

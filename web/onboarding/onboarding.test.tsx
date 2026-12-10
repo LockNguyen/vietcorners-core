@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { InstallGate, NotificationsBanner, NotificationsGate } from "./index";
+import type { Device } from "./device";
 import { InstallGuide } from "./InstallGuide";
 
 // The guide is drawn after the browser has been asked, so the server only ever draws it for the browser to
@@ -25,12 +26,11 @@ describe("NotificationsBanner", () => {
   });
 });
 
-function guide(device: "iphone" | "inApp" | "android" | "computer", options: { onIphone?: boolean; canInstall?: boolean } = {}) {
+function guide(device: Device, options: { canInstall?: boolean } = {}) {
   return renderToStaticMarkup(
     <InstallGuide
       appName="Demo"
       device={device}
-      onIphone={options.onIphone ?? false}
       canInstall={options.canInstall ?? false}
       installed={false}
       onInstall={vi.fn()}
@@ -58,7 +58,7 @@ describe("InstallGuide", () => {
   });
 
   it("offers Open in Safari and Copy the address inside an iPhone's in-app browser", () => {
-    const html = guide("inApp", { onIphone: true });
+    const html = guide("iphoneInApp");
 
     expect(html).toContain(`href="x-safari-https://app.example.com/welcome"`);
     expect(html).toContain("Copy the address");

@@ -2,7 +2,8 @@
 
 export type Device =
   | "installed" // opened from the Home Screen: nothing to explain
-  | "inApp" // inside Instagram, Facebook, TikTok…: these cannot install anything, so open a real browser first
+  | "iphoneInApp" // inside Instagram, Facebook, TikTok… on an iPhone: cannot install, so open Safari first
+  | "inApp" // the same on any other phone: open a real browser first
   | "iphone" // an iPhone or iPad in Safari
   | "iphoneChrome" // an iPhone or iPad in Chrome, whose Share button is in the address bar
   | "android" // Chrome can show its own Install prompt, or its ⋮ menu
@@ -13,13 +14,14 @@ const IN_APP_BROWSER = /FBAN|FBAV|FB_IAB|Instagram|Messenger|TikTok|musical_ly|B
 
 export function deviceOf(userAgent: string, standalone: boolean, maxTouchPoints: number): Device {
   if (standalone) return "installed";
-  if (IN_APP_BROWSER.test(userAgent)) return "inApp";
-  if (isIphone(userAgent, maxTouchPoints)) return /CriOS/.test(userAgent) ? "iphoneChrome" : "iphone";
+  const iphone = isIphone(userAgent, maxTouchPoints);
+  if (IN_APP_BROWSER.test(userAgent)) return iphone ? "iphoneInApp" : "inApp";
+  if (iphone) return /CriOS/.test(userAgent) ? "iphoneChrome" : "iphone";
   if (/Android/.test(userAgent)) return "android";
   return "computer";
 }
 
 // An iPhone, iPod or iPad. An iPad says "Macintosh" like a Mac, so only its touch screen tells them apart.
-export function isIphone(userAgent: string, maxTouchPoints: number): boolean {
+function isIphone(userAgent: string, maxTouchPoints: number): boolean {
   return /iPhone|iPod|iPad/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1);
 }

@@ -14,10 +14,15 @@ export function stepsOf(device: Device, canInstall: boolean, appName: string): s
       ];
     case "iphoneChrome":
       return ["Tap the Share button in the address bar.", "Tap “Add to Home Screen”.", "Tap “Add”.", openFromHome];
+    case "iphoneInApp":
+      return [
+        "This browser cannot install apps. Open this page in Safari with the button below.",
+        "If Safari does not open, copy the address and paste it into Safari's address bar.",
+      ];
     case "inApp":
       return [
-        "This browser cannot install apps. Open this page in Safari on an iPhone, or Chrome on Android.",
-        "Copy the address with the button below, then paste it into that browser's address bar.",
+        "This browser cannot install apps. Open this page in Chrome.",
+        "Copy the address with the button below, then paste it into Chrome's address bar.",
       ];
     case "android":
       if (canInstall) return ["Tap “Install” below.", "Tap “Install” again to confirm.", openFromHome];

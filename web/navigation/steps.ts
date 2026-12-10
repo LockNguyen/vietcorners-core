@@ -7,11 +7,18 @@ import { useBackGesture, useNavigationState } from "./NavigationProvider";
 import { backTarget, directionOf, restoresScroll, slideOf } from "./rules";
 import { useSwipeBack } from "./useSwipeBack";
 
+// What to spread on the back arrow's `<Link replace scroll={false}>`.
+export type BackStep = {
+  href: string;
+  transitionTypes: string[] | undefined;
+  onClick: () => void;
+};
+
 // For the top bar. Returns undefined when there is no way back (Home). Otherwise what to spread on
 // `<Link replace scroll={false}>`: `scroll={false}` so the screen behind keeps where it was left.
 // It also turns on the swipe back and the phone's own back for this screen.
 // `backHref` is where a screen opened cold (from a notification) goes back to.
-export function useBackStep(backHref?: string) {
+export function useBackStep(backHref?: string): BackStep | undefined {
   const pathname = usePathname();
   const router = useRouter();
   const { screens, trail, stepBack } = useNavigationState();

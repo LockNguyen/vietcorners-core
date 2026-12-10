@@ -7,13 +7,15 @@ import { browserSupabase } from "./browserSupabase";
 // back to the screen, and right after the browser renews its token itself. Draws nothing.
 export function KeepSignedIn() {
   useEffect(() => {
-    async function keep() {
-      const response = await fetch("/api/auth/session", { method: "POST" });
-      if (!response.ok) throw new Error(`keeping the sign-in cookie failed with status ${response.status}`);
-    }
-    function keepAndLog() {
-      // A failure (offline, a deploy) is harmless: the cookie is written again at the next opening.
-      keep().catch((error) => console.error(error));
+    // A failure (offline, a deploy) is harmless: the cookie is written again at the next opening. So it is logged,
+    // and nothing else happens.
+    async function keepAndLog() {
+      try {
+        const response = await fetch("/api/auth/session", { method: "POST" });
+        if (!response.ok) console.error(`keeping the sign-in cookie failed with status ${response.status}`);
+      } catch (error) {
+        console.error("keeping the sign-in cookie failed", error);
+      }
     }
     function keepWhenVisible() {
       if (document.visibilityState === "visible") keepAndLog();

@@ -25,6 +25,7 @@ One set of rules for moving between screens, so every back arrow returns to the 
 | `type Screens` | `{ main: string[]; detours: string[] }`. The app's own lists, passed once to the provider |
 | `NavigationProvider({ screens, children })` | Once, in the root layout, around `AppShell`. Holds the trail, scroll positions, the spare entry and the screen pictures |
 | `useBackStep(backHref?)` | For the top bar. Returns `undefined` when there is no way back (Home). Otherwise returns `{ href, transitionTypes, onClick }` to spread on `<Link replace scroll={false}>`. It also turns on swipe back and the phone's own back for this screen. `backHref` is where a screen opened cold (from a notification) goes back to |
+| `type BackStep` | What `useBackStep` returns: `{ href, transitionTypes, onClick }` |
 | `useTabStep(href)` | For each bottom-bar link: `{ transitionTypes, scroll, onClick }` to spread on `<Link replace>` |
 | `useOpenStep(href)` | For any other link on a screen: `{ transitionTypes }` (forward, or nothing to the same screen) |
 | `useNavigation()` | `{ trail }`, for the rare screen that must read it |

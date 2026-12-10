@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deviceOf, isIphone } from "./device";
+import { deviceOf } from "./device";
 
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1";
 const IPAD = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15";
@@ -21,8 +21,14 @@ describe("deviceOf", () => {
     expect(deviceOf(WINDOWS_CHROME, true, 0)).toBe("installed");
   });
 
-  it("is inApp inside the chat and social apps' own browsers", () => {
-    for (const userAgent of [FACEBOOK, INSTAGRAM, MESSENGER, TIKTOK, SNAPCHAT, LINE, ZALO]) {
+  it("is iphoneInApp inside the chat and social apps' own browsers on an iPhone", () => {
+    for (const userAgent of [FACEBOOK, INSTAGRAM, MESSENGER, SNAPCHAT]) {
+      expect(deviceOf(userAgent, false, 5)).toBe("iphoneInApp");
+    }
+  });
+
+  it("is inApp inside the chat and social apps' own browsers on Android", () => {
+    for (const userAgent of [TIKTOK, LINE, ZALO]) {
       expect(deviceOf(userAgent, false, 5)).toBe("inApp");
     }
   });
@@ -43,14 +49,5 @@ describe("deviceOf", () => {
   it("is computer for a real Mac, which has no touch screen, and for Windows", () => {
     expect(deviceOf(IPAD, false, 0)).toBe("computer");
     expect(deviceOf(WINDOWS_CHROME, false, 0)).toBe("computer");
-  });
-});
-
-describe("isIphone", () => {
-  it("is true for an iPhone and an iPad, false for Android and a Mac", () => {
-    expect(isIphone(IPHONE, 5)).toBe(true);
-    expect(isIphone(IPAD, 5)).toBe(true);
-    expect(isIphone(ANDROID, 5)).toBe(false);
-    expect(isIphone(IPAD, 0)).toBe(false);
   });
 });
