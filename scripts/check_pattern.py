@@ -33,10 +33,11 @@ CONTRACT_HEADINGS = (
 )
 
 # Folders outside the contract rule's reach that still have a contract if the file exists.
-EXTRA_CONTRACT_FILES = ("scripts/CLAUDE.md", "deploy/CLAUDE.md")
+# demo/ is the example app, not a service or a feature, so it is listed by hand.
+EXTRA_CONTRACT_FILES = ("scripts/CLAUDE.md", "deploy/CLAUDE.md", "demo/CLAUDE.md")
 
 # Folders that hold generated or third-party files, never our documentation.
-IGNORED_MARKDOWN_FOLDERS = {".git", "node_modules", ".venv", "__pycache__"}
+IGNORED_MARKDOWN_FOLDERS = {".git", "node_modules", ".venv", "__pycache__", ".next"}
 
 # Links starting with these point outside the repo or inside the same page, so we do not check them.
 EXTERNAL_LINK_PREFIXES = ("http://", "https://", "mailto:", "#")
@@ -91,8 +92,9 @@ def check_web_features(root: Path) -> list[str]:
         for file_name in WEB_FEATURE_FILES:
             if not (feature / file_name).is_file():
                 problems.append(f"{relative_path(feature, root)}: missing {file_name}")
-        if not list(feature.glob("*.test.ts")):
-            problems.append(f"{relative_path(feature, root)}: missing *.test.ts")
+        # .tsx too: a test that renders a component is written in JSX.
+        if not list(feature.glob("*.test.ts")) and not list(feature.glob("*.test.tsx")):
+            problems.append(f"{relative_path(feature, root)}: missing *.test.ts or *.test.tsx")
     return problems
 
 

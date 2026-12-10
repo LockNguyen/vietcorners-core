@@ -1,5 +1,5 @@
 # The pattern check is what keeps every folder looking the same, so it runs on every change.
-# Later services and the web package add their own jobs to this file.
+# The web package and the demo app have their own jobs below; later services add theirs.
 name: Checks
 
 on:
@@ -19,3 +19,31 @@ jobs:
       - run: pip install pytest==8.3.5
       - run: python scripts/check_pattern.py
       - run: python -m pytest scripts -q
+
+  web:
+    name: Web typecheck and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  demo:
+    name: Demo builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm install
+        working-directory: demo
+      - run: npm run build
+        working-directory: demo

@@ -8,7 +8,7 @@ web/<name>/
   CLAUDE.md          the contract (headings below)
   index.ts           the ONLY public entry: everything an app may use is exported here
   <part>.ts(x)       private files, one job each; apps never import them directly
-  <name>.test.ts     tests of what index.ts exports
+  <name>.test.ts(x)  tests of what index.ts exports, rendered with react-dom/server (no browser needed)
 ```
 
 ## Every feature behaves the same way

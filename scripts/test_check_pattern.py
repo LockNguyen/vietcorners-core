@@ -90,7 +90,14 @@ def test_web_feature_without_test_file_is_reported(tmp_path):
 
     problems = check_pattern.check_web_features(tmp_path)
 
-    assert problems == ["web/shell: missing *.test.ts"]
+    assert problems == ["web/shell: missing *.test.ts or *.test.tsx"]
+
+
+def test_web_feature_with_tsx_test_file_passes(tmp_path):
+    make_web_feature(tmp_path)
+    (tmp_path / "web/shell/shell.test.ts").rename(tmp_path / "web/shell/shell.test.tsx")
+
+    assert check_pattern.check_web_features(tmp_path) == []
 
 
 def test_web_feature_without_index_is_reported(tmp_path):
@@ -144,6 +151,15 @@ def test_deploy_contract_missing_heading_is_reported(tmp_path):
 
     assert len(problems) == 3
     assert all(problem.startswith("deploy/CLAUDE.md: missing heading") for problem in problems)
+
+
+def test_demo_contract_missing_heading_is_reported(tmp_path):
+    write_file(tmp_path, "demo/CLAUDE.md", "## What it does\n")
+
+    problems = check_pattern.check_contracts(tmp_path)
+
+    assert len(problems) == 3
+    assert all(problem.startswith("demo/CLAUDE.md: missing heading") for problem in problems)
 
 
 def test_root_router_of_60_lines_passes(tmp_path):

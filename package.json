@@ -1,0 +1,32 @@
+{
+  "name": "@vietcorners/core",
+  "version": "0.1.0",
+  "description": "Shared web building blocks for VietCorners apps. Apps import one feature at a time.",
+  "type": "module",
+  "files": [
+    "web"
+  ],
+  "exports": {
+    "./shell": "./web/shell/index.ts",
+    "./shell/shell.css": "./web/shell/shell.css",
+    "./transitions": "./web/transitions/index.ts",
+    "./transitions/transitions.css": "./web/transitions/transitions.css"
+  },
+  "scripts": {
+    "check": "tsc && vitest run && python scripts/check_pattern.py",
+    "test": "vitest run",
+    "typecheck": "tsc"
+  },
+  "peerDependencies": {
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.1"
+  }
+}

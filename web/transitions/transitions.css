@@ -1,0 +1,85 @@
+/* The iPhone's own curve and length (175 ms looked too fast). */
+:root {
+  --vc-slide: 350ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+/* Taps during a slide reach the live page, not the picture of it. */
+::view-transition {
+  pointer-events: none;
+}
+
+/* The page around the screen never changes, so it does not move. Without this the browser's own 250 ms
+   cross-fade ran on it, and every move lasted that long. */
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+/* The moving pictures are drawn above the whole window, not inside the column: on a wide screen the sliding
+   screen showed beside it. Clipped to the screen's own box. */
+::view-transition-group(.slide-forward),
+::view-transition-group(.slide-back) {
+  animation: none;
+  overflow: clip;
+}
+
+/* The browser's default blend brightens the overlap of the two pictures. */
+::view-transition-old(.slide-forward),
+::view-transition-new(.slide-forward),
+::view-transition-old(.slide-back),
+::view-transition-new(.slide-back) {
+  mix-blend-mode: normal;
+}
+
+/* Forward: the new screen comes in from the right over the old one, which drifts a third to the left and
+   shrinks to 94%. The new screen only slides, it never grows (growing from 98% gave the user a headache). */
+::view-transition-new(.slide-forward) {
+  animation: var(--vc-slide) vc-slide-from-right;
+}
+
+::view-transition-old(.slide-forward) {
+  animation: var(--vc-slide) vc-drift-left;
+}
+
+/* Back: the same move reversed. The leaving screen stays on top while it slides off. */
+::view-transition-old(.slide-back) {
+  z-index: 1;
+  animation: var(--vc-slide) vc-slide-to-right;
+}
+
+::view-transition-new(.slide-back) {
+  animation: var(--vc-slide) vc-drift-from-left;
+}
+
+@keyframes vc-drift-left {
+  to {
+    transform: translateX(-33%) scale(0.94);
+  }
+}
+
+@keyframes vc-drift-from-left {
+  from {
+    transform: translateX(-33%) scale(0.94);
+  }
+}
+
+@keyframes vc-slide-from-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes vc-slide-to-right {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation: none !important;
+  }
+}

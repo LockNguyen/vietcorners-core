@@ -16,6 +16,7 @@ package, `@vietcorners/core`. Apps keep only what is unique to them. The why: `d
 | Understand the whole system | `docs/architecture.md` |
 | Add or change a service (`services/<name>/`) | `services/CLAUDE.md` |
 | Add or change a web feature (`web/<name>/`) | `web/CLAUDE.md` |
+| See how an app uses the core / try a change in a browser | `demo/CLAUDE.md` |
 | Deploy, or claim the second VM | `deploy/CLAUDE.md` |
 | Why something is the way it is | `docs/adr/` |
 | Change the pattern check | `scripts/CLAUDE.md` |

@@ -23,6 +23,7 @@ vietcorners-core/
 │   ├── auth/
 │   ├── onboarding/
 │   └── push/
+├── demo/                     ← a tiny Next.js app using the core: the living example, and where UI is checked in a browser
 ├── deploy/                   ← compose.yaml + Caddyfile; vm-claim GitHub Action
 ├── .claude/skills/new-app/   ← scaffolds a new app the textbook way
 └── docs/
@@ -84,7 +85,8 @@ Installed from a git tag. Each feature is imported by its path, such as `@vietco
 |---|---|
 | `client` | Calls the gateway with timeouts, retry with backoff for weak connections, and structured log lines. Falls back to the phone's own voice, including the iPhone unlock tap. |
 | `shell` | `AppShell` with `top`, `canvas` and `bottom` slots. The bars stay fixed and only the canvas scrolls. Handles safe areas, `100dvh`, the on-screen keyboard and pull-to-refresh. Styled through CSS variables only. |
-| `transitions` | View Transitions API. Going deeper slides left, going back slides right, tabs crossfade. Apps can add named transitions. Only the canvas animates. |
+| `transitions` | React's `<ViewTransition>`. Going deeper slides in from the right like an iPhone, going back reverses it, tabs switch without moving. Apps can add named transitions. Only the canvas animates. |
+| `navigation` (next) | The back trail, the spare history entry that turns the iPhone's edge swipe into the app's own back, and swipe back with a picture of the previous screen. Ported from VietCorner. |
 | `auth` | Google sign-in through Supabase, an email allowlist, and a 400-day session refreshed on every visit. |
 | `onboarding` | Install to Home Screen → sign in → allow notifications, with an in-app banner if notifications are declined. |
 | `push` | Web Push (VAPID) with per-type daily caps. |

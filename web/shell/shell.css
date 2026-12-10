@@ -1,0 +1,59 @@
+:root {
+  --vc-shell-max-width: 480px;
+  --vc-shell-backdrop: #000;
+  --vc-shell-top-background: transparent;
+  --vc-shell-bottom-background: transparent;
+  --vc-shell-canvas-background: #fff;
+}
+
+/* An installed app, not a web page: nothing scrolls sideways and nothing rubber-bands.
+   - `overflow-x: clip`: one element wider than the screen made the iPhone shrink the whole page to fit it.
+   - `overscroll-behavior: none`: pulling down dragged the top bar away from the top.
+   - `touch-action: pan-y`: a finger scrolls up and down only, no sideways pan or pinch zoom of the whole app.
+     A sideways-scrolling strip keeps its own swipe.
+   - The backdrop is what shows if anything ever fails: set it to the top bar's color, not a white gap.
+   - `min-height` with the top inset: with `black-translucent`, an installed iPhone app laid out a short page as
+     if the status bar took space, so the bottom bar sat a status bar's height too high on every cold start. */
+html {
+  background: var(--vc-shell-backdrop);
+  overflow-x: clip;
+  overscroll-behavior: none;
+  min-height: calc(100% + env(safe-area-inset-top));
+}
+
+body {
+  min-height: 100dvh;
+  margin: 0;
+  overflow-x: clip;
+  overscroll-behavior: none;
+  touch-action: pan-y;
+}
+
+.vc-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  max-width: var(--vc-shell-max-width);
+  margin: 0 auto;
+}
+
+.vc-shell-top {
+  flex-shrink: 0;
+  padding-top: env(safe-area-inset-top);
+  background: var(--vc-shell-top-background);
+}
+
+/* The only thing that scrolls. `min-height: 0` lets it shrink to the room the bars leave instead of growing.
+   Opaque: a slide shows pictures of it, and a see-through one would show both screens. */
+.vc-shell-canvas {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--vc-shell-canvas-background);
+}
+
+.vc-shell-bottom {
+  flex-shrink: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--vc-shell-bottom-background);
+}
