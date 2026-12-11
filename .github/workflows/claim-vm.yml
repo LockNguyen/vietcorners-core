@@ -50,7 +50,7 @@ jobs:
           OCI_CLI_REGION: us-ashburn-1
           # A secret only so GitHub hides it in the public run logs, like the other OCIDs.
           OCI_SUBNET_ID: ${{ secrets.OCI_SUBNET_ID }}
-          OCI_SSH_PUBLIC_KEY: ${{ vars.OCI_SSH_PUBLIC_KEY }}
+          OCI_SSH_PUBLIC_KEY: ${{ secrets.OCI_SSH_PUBLIC_KEY }}
       - if: steps.launch.outputs.result == ''
         # GITHUB_TOKEN may start a workflow_dispatch run (other events it triggers are ignored by GitHub).
         run: gh workflow run "$GITHUB_WORKFLOW" --ref main

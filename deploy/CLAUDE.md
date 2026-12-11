@@ -22,7 +22,7 @@ Repository settings → Secrets and variables → Actions. These are the same na
 | `OCI_CLI_FINGERPRINT` | secret | The API key's fingerprint (Profile → API keys) |
 | `OCI_CLI_KEY_CONTENT` | secret | The API private key's whole PEM text |
 | `OCI_SUBNET_ID` | secret | The public subnet's OCID (the same VCN as VietCorner's VM is fine) |
-| `OCI_SSH_PUBLIC_KEY` | variable | The `.pub` file's text, without a Windows line ending |
+| `OCI_SSH_PUBLIC_KEY` | secret | The `.pub` file's text, without a Windows line ending. Not secret itself, but kept with the others so all six live in one place |
 
 - The region is fixed in the workflow: `us-ashburn-1`.
 - The image (newest Ubuntu 24.04 for the shape) and the availability domains are looked up by the script.
