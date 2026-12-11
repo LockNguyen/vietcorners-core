@@ -7,7 +7,8 @@ services:
   gateway:
     build: ../services/gateway
     env_file: ../services/gateway/.env
-    # Only the gateway is reachable, and only from this machine: Caddy (Caddyfile) is the door from outside.
+    # Caddy (Caddyfile) is the door from outside and reaches the gateway by name. This port is for checks from
+    # the machine itself (curl 127.0.0.1:8100/health); it is not reachable from outside.
     ports:
       - "127.0.0.1:8100:8000"
     depends_on:

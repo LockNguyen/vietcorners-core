@@ -1,10 +1,12 @@
-# The gateway's door from outside. GATEWAY_DOMAIN is the gateway's public name (set it where Caddy runs).
-# Caddy gets and renews the HTTPS certificate by itself.
-{$GATEWAY_DOMAIN} {
+# The gateway's block in Caddy's configuration. Caddy gets and renews the HTTPS certificate by itself. The DNS
+# record must point at the VM and be "DNS only" (grey cloud) in Cloudflare, or Let's Encrypt reaches Cloudflare.
+# Until the core runs its own Caddy, this block is pasted into VietCorner's Caddyfile on the VM.
+gateway.vietcorners.org {
 	# The largest upload the gateway accepts is a 10 MB recording (services/gateway/config.py). Caddy refuses
 	# bigger bodies before the gateway has to read them.
 	request_body {
 		max_size 11MB
 	}
-	reverse_proxy 127.0.0.1:8100
+	# `gateway` is the Compose service name, on Caddy's Docker network (compose.vietcorner-vm.yaml).
+	reverse_proxy gateway:8000
 }

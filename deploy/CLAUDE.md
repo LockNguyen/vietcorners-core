@@ -5,7 +5,11 @@
 - `claim_vm.sh` asks once in every availability domain. `.github/workflows/claim-vm.yml` repeats it every 5 minutes, in 5-hour runs that start the next run themselves, and switches itself off once the VM exists.
 - Both are ported from VietCorner's `oracle-vm-retry.yml` and `retry-launch.sh` (removed in VietCorner commit `b9498e4`), which got VietCorner's VM this way.
 - `compose.yaml` runs the services: `gateway` (published on `127.0.0.1:8100` only, `cpus: 0.5`) and `tts-kokoro` (internal only, `cpus: 1.0`). Both restart unless stopped and use their Dockerfile's health check.
-- `Caddyfile` is the gateway's door from outside: HTTPS for `{$GATEWAY_DOMAIN}`, uploads capped at 11 MB, forwarded to `127.0.0.1:8100`. On a VM that already runs Caddy, its block is added to that Caddy's own file.
+- `Caddyfile` is the gateway's block: HTTPS for `gateway.vietcorners.org`, uploads capped at 11 MB, forwarded to `gateway:8000` by name.
+- **Where they run today: VietCorner's VM** (`129.158.245.210`, ARM), next to VietCorner's `ai`, Boaz and the Claude endpoint. That VM's Caddy belongs to VietCorner's compose, so:
+  - `compose.vietcorner-vm.yaml` joins the gateway to VietCorner's network (`oracle_default`), where that Caddy finds containers by name.
+  - The `Caddyfile` block is pasted into VietCorner's Caddyfile on the VM, next to Boaz's.
+- **Later: the core owns Caddy.** Every app on the VM is reached through it, so one shared Caddyfile belongs in the core, not in one app. That move comes with the core's own VM, or before it if the VM's Caddyfile changes again.
 
 ## Inputs and outputs
 Repository settings → Secrets and variables → Actions. These are the same names and values VietCorner used, so you can copy them over.
@@ -24,7 +28,19 @@ Repository settings → Secrets and variables → Actions. These are the same na
 - Outputs: `result=created` or `result=exists` in `$GITHUB_OUTPUT`. On success, an issue titled "Core VM is ready", which emails you.
 
 ## How to test
-**The services:** copy `services/gateway/.env.example` to `.env` and fill it in, then `docker compose -f deploy/compose.yaml up -d --build`. `curl 127.0.0.1:8100/health` gives `{"status":"ok"}`; `docker stats` shows `tts-kokoro` at most 100% while speaking; `docker compose -f deploy/compose.yaml stop gateway` writes the `quota day=…` lines to `docker compose logs gateway`.
+**Deploy or update on the VM:**
+```bash
+ssh -i ~/.ssh/vietcorner_oracle ubuntu@129.158.245.210
+cd ~/vietcorners-core && git pull
+docker compose -f deploy/compose.yaml -f deploy/compose.vietcorner-vm.yaml up -d --build
+```
+The `.env` is copied from the PC once (and after a change), never committed:
+```powershell
+Get-Content services\gateway\.env | ssh -i $HOME\.ssh\vietcorner_oracle ubuntu@129.158.245.210 'umask 077; cat > vietcorners-core/services/gateway/.env'
+```
+On the VM, `APPS` lists only the real Supabase projects and `ALLOWED_ORIGINS` only the real app addresses. Check: `curl https://gateway.vietcorners.org/health` gives `{"status":"ok"}`, and `POST /llm` with no token gives 401.
+
+**The services on a PC:** copy `services/gateway/.env.example` to `.env` and fill it in, then `docker compose -f deploy/compose.yaml up -d --build`. `curl 127.0.0.1:8100/health` gives `{"status":"ok"}`; `docker stats` shows `tts-kokoro` at most 100% while speaking; `docker compose -f deploy/compose.yaml stop gateway` writes the `quota day=…` lines to `docker compose logs gateway`.
 
 **The VM claim:** Actions tab → Claim VM → Run workflow. Expected log lines:
 

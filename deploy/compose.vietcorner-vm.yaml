@@ -1,0 +1,15 @@
+# Added to compose.yaml on VietCorner's VM, until the core's own VM is claimed. That VM's Caddy is VietCorner's
+# (services/ai/deploy/oracle in VietCorner), and it reaches containers by name on its Docker network,
+# `oracle_default`. Joining that network lets it forward gateway.vietcorners.org to `gateway:8000`, the way it
+# already forwards Boaz. Run on the VM, from the repository root:
+#   docker compose -f deploy/compose.yaml -f deploy/compose.vietcorner-vm.yaml up -d --build
+services:
+  gateway:
+    networks:
+      - default
+      - vietcorner
+
+networks:
+  vietcorner:
+    name: oracle_default
+    external: true  # VietCorner's compose owns it; this file only joins it
