@@ -44,6 +44,7 @@ async def test_streams_the_pieces_and_names_the_provider():
     sent = world.requests_to(GROQ_HOST)[0]
     assert sent.headers["authorization"] == f"Bearer {GROQ_KEY}"
     assert b'"include_usage":true' in sent.content.replace(b" ", b"")
+    assert b"enable_thinking" not in sent.content  # Groq gets no Workers AI fields
     await client.aclose()
 
 
@@ -82,6 +83,8 @@ async def test_workers_ai_usage_is_counted_in_neurons():
     assert chat.provider_name == "cloudflare"
     neurons = quotas._used[("kids", "cloudflare")].neurons
     assert neurons == pytest.approx((20 * 4119 + 10 * 34868) / 1_000_000)  # the fake reports 20 in, 10 out
+    sent = world.requests_to(CLOUDFLARE_HOST)[0]
+    assert b'"chat_template_kwargs":{"enable_thinking":false}' in sent.content.replace(b" ", b"")
     await client.aclose()
 
 

@@ -158,6 +158,17 @@ async def test_a_dropped_provider_is_named_in_the_reasons():
     assert failed.value.reasons == ["first: broken until restart", "second: HTTP 429"]
 
 
+async def test_a_provider_that_runs_out_its_share_is_named_as_timed_out():
+    async def hangs(provider: Provider) -> str:
+        await asyncio.sleep(1)
+        return "too late"
+
+    with pytest.raises(AllProvidersFailed) as failed:
+        await make_pool(Clock(), providers=(FIRST,), provider_timeout_seconds=0.01).ask(hangs)
+
+    assert failed.value.reasons == ["first: timed out"]
+
+
 async def test_the_deadline_stops_the_rotation():
     clock = Clock()
     pool = make_pool(clock, deadline_seconds=5)

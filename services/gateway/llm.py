@@ -162,6 +162,7 @@ async def start_reply(
             "max_tokens": request.max_tokens,
             "stream": True,
             "stream_options": {"include_usage": True},
+            **provider.extra_body,
         },
         timeout=STREAM_IDLE_TIMEOUT_SECONDS,
     )

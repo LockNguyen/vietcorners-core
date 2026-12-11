@@ -29,7 +29,7 @@ Common pitfalls:
 
 import asyncio
 import time
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
 from typing import TypeVar
 
@@ -37,6 +37,7 @@ import httpx
 
 from config import (
     CLOUDFLARE_ACCOUNTS_URL,
+    CLOUDFLARE_CHAT_EXTRA_BODY,
     CLOUDFLARE_NEURON_PRICES,
     CLOUDFLARE_WHISPER_MODEL,
     GROQ_BASE_URL,
@@ -77,6 +78,8 @@ class Provider:
     api_key: str
     model: str
     neuron_price: NeuronPrice | None = None  # only Workers AI chat; Groq is counted in tokens
+    # Provider-specific fields sent with every chat call (config.CLOUDFLARE_CHAT_EXTRA_BODY).
+    extra_body: Mapping[str, object] = field(default_factory=dict)
 
 
 def chat_providers(settings: Settings) -> list[Provider]:
@@ -96,6 +99,7 @@ def chat_providers(settings: Settings) -> list[Provider]:
                 settings.cloudflare_api_token,
                 settings.cloudflare_chat_model,
                 CLOUDFLARE_NEURON_PRICES[settings.cloudflare_chat_model],
+                CLOUDFLARE_CHAT_EXTRA_BODY,
             )
         )
     return providers
@@ -190,7 +194,7 @@ class ProviderPool:
             except (ProviderBusy, TimeoutError) as error:
                 # Rest this provider, then try the next one immediately: that is the whole point of the pool.
                 self.mark_busy(provider)
-                reasons.append(f"{provider.name}: {error or 'timed out'}"[:120])
+                reasons.append(f"{provider.name}: {str(error) or 'timed out'}"[:120])  # a timeout has no message
                 continue
             except ProviderBroken as error:
                 # A rejected key or an unknown model will not fix itself, so stop asking this one.

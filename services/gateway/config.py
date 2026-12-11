@@ -97,6 +97,10 @@ ESTIMATED_CHARS_PER_TOKEN = 4
 # --- Providers (providers.py, llm.py, stt.py) ----------------------------------------------------------
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 CLOUDFLARE_ACCOUNTS_URL = "https://api.cloudflare.com/client/v4/accounts"
+# why: Workers AI's Gemma models "think" before answering by default, and no word reaches the Kid until they're done:
+# with thinking on, Gemma 4 sent nothing within the 4 s share (measured 2026-12-10), and VietCorner measured 15 s for
+# one sentence with Gemma (2026-11-18). Thinking off, it answers in about a second. Sent with every Workers AI chat call.
+CLOUDFLARE_CHAT_EXTRA_BODY = {"chat_template_kwargs": {"enable_thinking": False}}
 # why: the fastest Whisper on Groq, and the same model on Workers AI so both answers read alike (ADR 0002).
 GROQ_WHISPER_MODEL = "whisper-large-v3-turbo"
 CLOUDFLARE_WHISPER_MODEL = "@cf/openai/whisper-large-v3-turbo"
@@ -145,6 +149,7 @@ CLOUDFLARE_NEURON_PRICES = {
     "@cf/meta/llama-3.1-8b-instruct-fp8-fast": NeuronPrice(4119, 34868),
     "@cf/meta/llama-3.3-70b-instruct-fp8-fast": NeuronPrice(26668, 204805),
     "@cf/google/gemma-3-12b-it": NeuronPrice(31371, 50560),
+    "@cf/google/gemma-4-26b-a4b-it": NeuronPrice(9091, 27273),
     "@cf/openai/gpt-oss-20b": NeuronPrice(18182, 27273),
 }
 # Same source and date.
