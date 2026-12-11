@@ -12,17 +12,25 @@ export async function handleAuthCallback(request: NextRequest, { signInPath }: A
   // When the hook refuses an email, Supabase comes back with `error` and `error_description` instead of a `code`.
   if (searchParams.has("error")) {
     const description = searchParams.get("error_description") ?? "";
-    return backToSignIn(request, signInPath, description.includes(NOT_INVITED) ? NOT_INVITED : "failed");
+    if (description.includes(NOT_INVITED)) return backToSignIn(request, signInPath, NOT_INVITED);
+    return failed(request, signInPath, `${searchParams.get("error")}: ${description}`);
   }
 
   const code = searchParams.get("code");
-  if (!code) return backToSignIn(request, signInPath, "failed");
+  if (!code) return failed(request, signInPath, "no code in the callback address");
 
   const supabase = await serverSupabase();
   const { error } = await supabase.auth.exchangeCodeForSession(code);
-  if (error) return backToSignIn(request, signInPath, "failed");
+  if (error) return failed(request, signInPath, `${error.name}: ${error.message}`);
 
   return NextResponse.redirect(new URL(safeNext(searchParams.get("next")), request.nextUrl.origin));
+}
+
+// The person only sees "failed", so the reason goes to the server log, or a failed sign-in can't be diagnosed.
+// The reasons are Supabase's and Google's error names and messages: never an email, a code or a token.
+function failed(request: NextRequest, signInPath: string, reason: string) {
+  console.error(`Sign-in failed: ${reason}`);
+  return backToSignIn(request, signInPath, "failed");
 }
 
 function backToSignIn(request: NextRequest, signInPath: string, error: string) {

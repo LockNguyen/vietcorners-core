@@ -28,7 +28,7 @@ Sign-in with Google through Supabase Auth. Only emails on an **allowlist** can g
 | `serverSupabase()` | A Supabase client for Server Components and route handlers, one per request |
 | `getSignedInUser()` | `{ id, email }` or `null`, from the session token checked locally (`getClaims`) |
 | `refreshSession(request, { signInPath, publicPaths })` | For `proxy.ts`. Returns the response with fresh cookies, or a redirect. `signInPath` and `/auth/callback` are always reachable. `/api/*` is never redirected: a route answers 401 itself |
-| `handleAuthCallback(request, { signInPath })` | The `GET` handler of `app/auth/callback/route.ts`. A refused or failed sign-in goes back to `signInPath` with `?error=not-invited` or `?error=failed` |
+| `handleAuthCallback(request, { signInPath })` | The `GET` handler of `app/auth/callback/route.ts`. A refused or failed sign-in goes back to `signInPath` with `?error=not-invited` or `?error=failed`. A failure also writes `Sign-in failed: <reason>` to the server log (Supabase's or Google's error, never an email or a code) |
 | `keepSessionRoute()` | The `POST` handler of `app/api/auth/session/route.ts`. Answers 204 with `Set-Cookie`, 401 when there is no session, or 500 when Supabase cannot be reached |
 | `NOT_INVITED` | `"not-invited"`, the message the hook refuses with, which `handleAuthCallback` recognizes |
 

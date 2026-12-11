@@ -23,6 +23,7 @@ vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "test-key");
 afterEach(() => {
   getClaims.mockReset();
   exchangeCodeForSession.mockReset();
+  vi.restoreAllMocks(); // the console spies
 });
 
 const SIGN_IN = { signInPath: "/welcome" };
@@ -120,12 +121,22 @@ describe("handleAuthCallback", () => {
     expect(response.headers.get("location")).toBe("http://localhost:3100/welcome?error=failed");
   });
 
-  it("goes back to sign-in with failed when the code cannot be swapped", async () => {
+  it("goes back to sign-in with failed when the code cannot be swapped, and logs why", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
     exchangeCodeForSession.mockResolvedValue({ error: new Error("bad code") });
 
     const response = await handleAuthCallback(request("/auth/callback?code=abc"), SIGN_IN);
 
     expect(response.headers.get("location")).toBe("http://localhost:3100/welcome?error=failed");
+    expect(log).toHaveBeenCalledWith("Sign-in failed: Error: bad code");
+  });
+
+  it("logs nothing for a refused email: that is the allowlist working", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    await handleAuthCallback(request(`/auth/callback?error=server_error&error_description=Error+${NOT_INVITED}`), SIGN_IN);
+
+    expect(log).not.toHaveBeenCalled();
   });
 });
 
