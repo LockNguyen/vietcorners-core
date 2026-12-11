@@ -1,5 +1,5 @@
 # The gateway's block in Caddy's configuration. Caddy gets and renews the HTTPS certificate by itself. The DNS
-# record must point at the VM and be "DNS only" (grey cloud) in Cloudflare, or Let's Encrypt reaches Cloudflare.
+# record is proxied by Cloudflare (orange cloud), like ai and coach: Let's Encrypt's HTTP check passes through it.
 # Until the core runs its own Caddy, this block is pasted into VietCorner's Caddyfile on the VM.
 gateway.vietcorners.org {
 	# The largest upload the gateway accepts is a 10 MB recording (services/gateway/config.py). Caddy refuses

@@ -9,6 +9,7 @@
 - **Where they run today: VietCorner's VM** (`129.158.245.210`, ARM), next to VietCorner's `ai`, Boaz and the Claude endpoint. That VM's Caddy belongs to VietCorner's compose, so:
   - `compose.vietcorner-vm.yaml` joins the gateway to VietCorner's network (`oracle_default`), where that Caddy finds containers by name.
   - The `Caddyfile` block is pasted into VietCorner's Caddyfile on the VM, next to Boaz's.
+  - Live at `https://gateway.vietcorners.org` since 2026-12-10. The VM's Caddyfile before the gateway's block is in `~/Caddyfile.before-gateway`. After editing that file, append rather than replace it (it is mounted into Caddy as one file), then `docker exec oracle-caddy-1 caddy validate --config /etc/caddy/Caddyfile` and `… caddy reload …` (no downtime).
 - **Later: the core owns Caddy.** Every app on the VM is reached through it, so one shared Caddyfile belongs in the core, not in one app. That move comes with the core's own VM, or before it if the VM's Caddyfile changes again.
 
 ## Inputs and outputs
