@@ -24,7 +24,7 @@ vietcorners-core/
 │   ├── onboarding/
 │   └── push/
 ├── demo/                     ← a tiny Next.js app using the core: the living example, and where UI is checked in a browser
-├── deploy/                   ← compose.yaml + Caddyfile; vm-claim GitHub Action
+├── deploy/                   ← compose.yaml + Caddyfile, for the one shared VM
 ├── .claude/skills/new-app/   ← scaffolds a new app the textbook way
 └── docs/
     ├── architecture.md       ← this file
@@ -93,7 +93,7 @@ Installed from a git tag. Each feature is imported by its path, such as `@vietco
 
 ## Deployment
 
-Until the second Always Free VM is claimed (the `vm-claim` Action in `deploy/`), the gateway and Kokoro run on the current VM with a hard `cpus: 1.0` limit. VietCorner's compose file is not touched.
+The gateway and Kokoro run on VietCorner's Oracle VM, the only one there is: Oracle lowered the Always Free Ampere limit in 2026, so a second VM can't be claimed. Kokoro has a hard `cpus: 1.0` limit. The gateway is reached through that VM's Caddy at `gateway.vietcorners.org` (`deploy/CLAUDE.md`). Apps' web servers are hosted elsewhere (Kids OS on Vercel), so the VM's two cores go to AI.
 
 ## Migrating VietCorner (later, by the owner)
 
