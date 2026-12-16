@@ -89,7 +89,7 @@ Installed from a git tag. Each feature is imported by its path, such as `@vietco
 | `navigation` | The back trail, the spare history entry that turns the iPhone's edge swipe into the app's own back, and swipe back with a picture of the previous screen. Ported from VietCorner. |
 | `auth` | Built. Google sign-in through Supabase, an email allowlist enforced by the database, and a 400-day session refreshed on every visit. |
 | `onboarding` | Built. Install to Home Screen → sign in → allow notifications, with an in-app banner if notifications are declined. |
-| `push` | Web Push (VAPID) with per-type daily caps. |
+| `push` | Built. Web Push (VAPID): saves each device a person allows, and `sendPush` delivers one notification to chosen people. |
 
 ## Deployment
 

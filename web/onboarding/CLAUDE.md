@@ -12,7 +12,7 @@ Gets a new person from a link to a working app, in a fixed order: **install to t
   - **Computer:** "Open this address on your phone", plus "Continue in this browser".
 - **`NotificationsGate`** asks once, the first time a signed-in person opens the installed app: one screen, "Turn on notifications", with **Allow** and **Not now**. Allow calls `Notification.requestPermission()` from the tap. Either answer goes on to the app and is never asked as a full screen again.
 - **`NotificationsBanner`** is the reminder after a "Not now" or a refusal. It is a small banner that never blocks: "Turn on" when the phone can still ask, and the Settings steps when it was refused.
-- Subscribing for push (VAPID, the server side) is `web/push`, phase 10. This feature only gets the permission.
+- Subscribing for push and sending is `web/push` (`KeepPushSubscribed`, `sendPush`). This feature only gets the permission.
 
 ## Inputs and outputs
 `index.ts`:

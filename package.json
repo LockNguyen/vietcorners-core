@@ -1,6 +1,6 @@
 {
   "name": "@vietcorners/core",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Shared web building blocks for VietCorners apps. Apps import one feature at a time.",
   "type": "module",
   "files": [
@@ -16,7 +16,9 @@
     "./auth/server": "./web/auth/server.ts",
     "./client": "./web/client/index.ts",
     "./onboarding": "./web/onboarding/index.ts",
-    "./onboarding/onboarding.css": "./web/onboarding/onboarding.css"
+    "./onboarding/onboarding.css": "./web/onboarding/onboarding.css",
+    "./push": "./web/push/index.ts",
+    "./push/server": "./web/push/server.ts"
   },
   "scripts": {
     "check": "tsc && vitest run && python scripts/check_pattern.py",
@@ -36,10 +38,14 @@
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@types/web-push": "^3.6.4",
     "next": "^16.4.6",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "typescript": "^7.0.2",
     "vitest": "^5.0.1"
+  },
+  "dependencies": {
+    "web-push": "^3.6.7"
   }
 }
