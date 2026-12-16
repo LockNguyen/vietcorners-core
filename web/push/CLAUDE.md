@@ -46,4 +46,5 @@ Make the key pair once per app: `npx web-push generate-vapid-keys`. A missing va
 - **The app's proxy must skip `/sw.js`** (the auth feature's matcher already does), or a signed-out phone gets a redirect instead of the script.
 - **Every push must show a notification.** The service worker always does; a silent push makes Safari end the subscription.
 - **The secret key bypasses every RLS policy.** It is read only by `sendPush`, on the server, and never put in a `NEXT_PUBLIC_` variable.
+- **`web-push` and `@types/web-push` are dependencies, not dev ones:** apps compile the core's TypeScript source, so they need its types too.
 - **A shared phone belongs to whoever signed in last:** `save_push_subscription` takes the device over, so notifications follow the person using it.

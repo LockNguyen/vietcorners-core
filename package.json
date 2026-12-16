@@ -1,6 +1,6 @@
 {
   "name": "@vietcorners/core",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Shared web building blocks for VietCorners apps. Apps import one feature at a time.",
   "type": "module",
   "files": [
@@ -38,7 +38,6 @@
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "@types/web-push": "^3.6.4",
     "next": "^16.4.6",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
@@ -46,6 +45,7 @@
     "vitest": "^5.0.1"
   },
   "dependencies": {
-    "web-push": "^3.6.7"
+    "web-push": "^3.6.7",
+    "@types/web-push": "^3.6.4"
   }
 }
