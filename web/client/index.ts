@@ -3,3 +3,5 @@ export type { ChatMessage, GatewayClient, GatewayClientOptions } from "./gateway
 export { GatewayError } from "./errors";
 export type { GatewayErrorKind } from "./errors";
 export { phoneVoice } from "./phoneVoice";
+export { recorder, RecorderError } from "./recorder";
+export type { Recorder, RecorderErrorKind } from "./recorder";
