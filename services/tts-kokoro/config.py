@@ -37,8 +37,8 @@ SPEED = 1.0
 # The language Kokoro's English voices (af_, am_, bf_, bm_) are phonemized with.
 LANGUAGE = "en-us"
 
-# One voice everywhere. For now af_heart; the owner picks the final voice by listening to the list below.
-DEFAULT_VOICE = "af_heart"
+# One voice everywhere: the owner picked am_michael by listening to the list below.
+DEFAULT_VOICE = "am_michael"
 
 # English voices of voices-v1.0.bin that a caller may try instead of the default.
 ALLOWED_VOICES = ("af_heart", "af_bella", "am_michael", "am_fenrir", "bf_emma", "bm_george")
