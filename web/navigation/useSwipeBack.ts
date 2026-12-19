@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, type RefObject } from "react";
 import { pictureOf } from "./screenPictures";
+import type { LeaveGuard } from "./usePhoneBack";
 
 // why each number: the swipe may start anywhere on the left 40% of the screen (a 30 px edge is hard to find, 60%
 // takes too much), and must travel far enough to count, so a nudge springs back. The first 10 px decide what the
@@ -35,13 +36,20 @@ function hasItsOwnSwipe(target: EventTarget | null): boolean {
 // as it was left (screenPictures.ts), since a browser draws one page at a time; a screen never left in this visit
 // (opened cold) has none, and the background shows.
 // With reduced motion nothing follows: let go and it goes back, slide and all.
+// A screen that asks before it is left (`leaveGuard`) doesn't follow either: a long enough swipe asks.
 // Only in the installed app: a browser tab has its own swipe back, and the two would both go back.
-export function useSwipeBack(goBack: ((alreadySlid: boolean) => void) | undefined, backPath: string | undefined, screenId: string) {
+export function useSwipeBack(
+  goBack: ((alreadySlid: boolean) => void) | undefined,
+  backPath: string | undefined,
+  screenId: string,
+  leaveGuard: RefObject<LeaveGuard>,
+) {
   useEffect(() => {
     const screen = document.getElementById(screenId);
     if (!goBack || !screen || !window.matchMedia("(display-mode: standalone)").matches) return;
     const back = goBack; // narrowed here, for the listeners below
-    const follows = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const moves = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let follows = moves; // whether the screen moves with this swipe
     let start: { x: number; y: number } | null = null;
     let swiping: boolean | null = null; // null until the first moves say whether this is the swipe back
     let under: HTMLElement | null = null; // the picture shown under the screen while it is held
@@ -74,6 +82,7 @@ export function useSwipeBack(goBack: ((alreadySlid: boolean) => void) | undefine
       const inArea = touch.clientX <= window.innerWidth * START_AREA;
       start = inArea && !hasItsOwnSwipe(event.target) ? { x: touch.clientX, y: touch.clientY } : null;
       swiping = null;
+      follows = moves && !leaveGuard.current;
     }
 
     function onMove(event: TouchEvent) {
@@ -102,6 +111,7 @@ export function useSwipeBack(goBack: ((alreadySlid: boolean) => void) | undefine
         setTimeout(hidePicture, SETTLE_MS); // once the screen is back over it
         return;
       }
+      if (leaveGuard.current) return leaveGuard.current();
       if (!follows) return back(false);
       // Off it slides, and the screen behind is asked for at once rather than after the slide: waiting for it left
       // the box empty for most of a second. It lands in place when it arrives (cleanup).
@@ -119,5 +129,5 @@ export function useSwipeBack(goBack: ((alreadySlid: boolean) => void) | undefine
       place(0, false); // the next screen arrives in the same box, which must be back in its place
       hidePicture(); // and covers what the picture showed
     };
-  }, [goBack, backPath, screenId]);
+  }, [goBack, backPath, screenId, leaveGuard]);
 }

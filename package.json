@@ -1,6 +1,6 @@
 {
   "name": "@vietcorners/core",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Shared web building blocks for VietCorners apps. Apps import one feature at a time.",
   "type": "module",
   "files": [

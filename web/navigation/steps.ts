@@ -21,7 +21,7 @@ export type BackStep = {
 export function useBackStep(backHref?: string): BackStep | undefined {
   const pathname = usePathname();
   const router = useRouter();
-  const { screens, trail, stepBack } = useNavigationState();
+  const { screens, trail, stepBack, leaveGuard } = useNavigationState();
   const href = backTarget(screens, pathname, backHref, trail);
   const transitionTypes = href ? slideOf(directionOf(screens, pathname, href, "back")) : undefined;
 
@@ -34,7 +34,7 @@ export function useBackStep(backHref?: string): BackStep | undefined {
     },
     [href, transitionTypes, stepBack, router],
   );
-  useSwipeBack(href ? goBack : undefined, href, SCREEN_ID);
+  useSwipeBack(href ? goBack : undefined, href, SCREEN_ID, leaveGuard);
   // The phone's own back takes the same step; on Home, none.
   const phoneBack = useCallback(() => goBack(false), [goBack]);
   useBackGesture(href ? phoneBack : null);

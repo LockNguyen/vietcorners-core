@@ -10,6 +10,7 @@ One set of rules for moving between screens, so every back arrow returns to the 
 - **The trail:** the screens opened since the last main screen, oldest first, by path, at most 20. Opening pushes, going back pops, and a main screen starts a new trail. It is kept in `localStorage`, so a reload or a reopened app still goes back the way it came.
 - **The browser's history is not the way back.** Every link replaces (`<Link replace>`, `router.replace`), so the phone's back gesture cannot walk through every screen ever visited. One **spare history entry** always sits on top. When the phone's own back (the iPhone's edge swipe, Android's button) uses it up, the screen's own back step runs instead, and a new spare goes on top.
 - **Swipe back** (installed app only): a swipe to the right that starts in the left 40% of the screen moves the canvas with the finger. A **picture** of the screen behind (a copy of it as it was left) shows underneath. Let go past 80 px and it slides off and goes back. Otherwise it springs back.
+- **Asking before leaving:** a screen with something to lose (a game in progress) calls `useLeaveGuard(ask)`. While it is on show, the phone's own back and the swipe back call `ask` (the screen doesn't move) instead of leaving. The screen's own "Leave" is an ordinary back link, so it still leaves.
 - **Scroll:** going back lands where the screen was left. A tab lands at its top, except the tab the trail started from.
 - **Directions:**
   - a tab between two main screens: no move;
@@ -26,6 +27,7 @@ One set of rules for moving between screens, so every back arrow returns to the 
 | `NavigationProvider({ screens, children })` | Once, in the root layout, around `AppShell`. Holds the trail, scroll positions, the spare entry and the screen pictures |
 | `useBackStep(backHref?)` | For the top bar. Returns `undefined` when there is no way back (Home). Otherwise returns `{ href, transitionTypes, onClick }` to spread on `<Link replace scroll={false}>`. It also turns on swipe back and the phone's own back for this screen. `backHref` is where a screen opened cold (from a notification) goes back to |
 | `type BackStep` | What `useBackStep` returns: `{ href, transitionTypes, onClick }` |
+| `useLeaveGuard(ask)` | While the screen is on show, the phone's back and the swipe back call `ask` (a stable function) instead of leaving |
 | `useTabStep(href)` | For each bottom-bar link: `{ transitionTypes, scroll, onClick }` to spread on `<Link replace>` |
 | `useOpenStep(href)` | For any other link on a screen: `{ transitionTypes }` (forward, or nothing to the same screen) |
 | `useNavigation()` | `{ trail }`, for the rare screen that must read it |

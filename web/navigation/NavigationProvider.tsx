@@ -1,12 +1,12 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { SCREEN_ID } from "../shell";
 import { nextTrail, pathOf, resumedTrail, type Screens, type Trail } from "./rules";
 import { copyOf, keepPicture, keepPicturesOf, type ScreenPicture } from "./screenPictures";
 import { loadTrail, saveTrail } from "./trailStorage";
-import { usePhoneBack } from "./usePhoneBack";
+import { usePhoneBack, type LeaveGuard } from "./usePhoneBack";
 
 // What the rules (rules.ts) need to remember: the trail of screens opened since the last main one (kept on the
 // phone, trailStorage.ts), and where each screen was scrolled to (in memory only: after a reload every screen starts
@@ -18,6 +18,7 @@ type Navigation = {
   screens: Screens;
   trail: Trail; // the screens opened since the last main one; the last is on show
   setBackGesture: (goBack: (() => void) | null) => void; // what the phone's own back does on this screen
+  leaveGuard: RefObject<LeaveGuard>; // set while the screen asks before it is left (useLeaveGuard)
   stepBack: (href: string) => void; // the next screen, `href`, is a step back (the arrow, the swipe): pops the trail, lands where it was left
   restoreOnArrival: (href: string) => void; // the next screen, `href`, lands where it was left
 };
@@ -28,6 +29,7 @@ const NavigationContext = createContext<Navigation>({
   screens: noScreens,
   trail: [],
   setBackGesture: () => {},
+  leaveGuard: { current: null },
   stepBack: () => {},
   restoreOnArrival: () => {},
 });
@@ -42,7 +44,8 @@ export function NavigationProvider({ screens, children }: { screens: Screens; ch
   const positions = useRef(new Map<string, number>()); // the last scroll position of each screen, by path
   const restoring = useRef<string | null>(null); // the screen that is to land where it was left
   const lastTap = useRef<ScreenPicture | null>(null); // the screen as it was at the last tap, in case that tap left it
-  const setBackGesture = usePhoneBack(pathname);
+  const leaveGuard = useRef<LeaveGuard>(null);
+  const setBackGesture = usePhoneBack(pathname, leaveGuard);
 
   useEffect(() => {
     const screen = document.getElementById(SCREEN_ID)!; // the screen scrolls in its own box (the shell's canvas)
@@ -89,7 +92,7 @@ export function NavigationProvider({ screens, children }: { screens: Screens; ch
     restoring.current = steppingBack.current = pathOf(href);
   }, []);
   const navigation = useMemo(
-    () => ({ screens, trail, setBackGesture, stepBack, restoreOnArrival }),
+    () => ({ screens, trail, setBackGesture, leaveGuard, stepBack, restoreOnArrival }),
     [screens, trail, setBackGesture, stepBack, restoreOnArrival],
   );
 
@@ -105,6 +108,19 @@ export function useNavigationState(): Navigation {
 export function useNavigation(): { trail: Trail } {
   const { trail } = useNavigationState();
   return { trail };
+}
+
+// For a screen with something to lose (a game in progress): while it is on show, the phone's own back and the swipe
+// back call `ask` instead of leaving, and the screen asks first. Its own leave button is a link, so it still leaves.
+// `ask` must be a stable function (useCallback).
+export function useLeaveGuard(ask: () => void) {
+  const { leaveGuard } = useNavigationState();
+  useEffect(() => {
+    leaveGuard.current = ask;
+    return () => {
+      leaveGuard.current = null;
+    };
+  }, [ask, leaveGuard]);
 }
 
 // Makes `goBack` what the phone's own back does while this screen is on show (none: the phone's back does nothing).
